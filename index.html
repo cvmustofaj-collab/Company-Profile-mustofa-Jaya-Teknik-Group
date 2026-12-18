@@ -646,7 +646,7 @@
     <h3>Login Admin (Supabase)</h3>
     <p id="loginHint" style="font-size:12px;color:#d4d4d8;margin:0 0 12px">Masuk menggunakan akun Admin yang terdaftar di Supabase Authentication untuk mengedit semua tulisan, upload logo/foto, dan menyimpan Proposal Kerja.</p>
     <form id="pinForm" style="display:grid;gap:10px">
-      <input id="emailInput" type="email" placeholder="Email Admin" autocomplete="cvmustofaj@gamil.com" required />
+      <input id="emailInput" type="email" placeholder="Email Admin" autocomplete="cvmustofaj@gmail.com" required />
       <input id="pinInput" type="password" placeholder="Password" autocomplete="current-password" required />
       <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:6px">
         <button id="pinCancelBtn" type="button" class="admin-btn">Batal</button>
@@ -711,8 +711,8 @@
   // KONFIGURASI SUPABASE — Ganti 2 baris di bawah dengan data proyek Anda
   // (Supabase Dashboard -> Settings -> API -> Project URL & anon public key)
   // =========================================================================
-  const SUPABASE_URL = 'https://hpjmunhmhxmmmvdhuscv.supabase.co';
-  const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imhwam11bmhtaHhtbW12ZGh1c2N2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc1ODk0MjgsImV4cCI6MjExMzE2NTQyOH0.NL6MulwMYd9rZ6FC1-ivj2doRFzEL6l_F9-M-p_wUhM';
+  const SUPABASE_URL = 'ISI_SUPABASE_URL_ANDA';
+  const SUPABASE_ANON_KEY = 'ISI_SUPABASE_ANON_KEY_ANDA';
   const STORAGE_BUCKET = 'mjt-assets';
 
   const IS_CONFIGURED = (
@@ -776,7 +776,7 @@
 
   if (!sb) {
     document.getElementById('loginHint').innerHTML =
-      'Mode pratinjau lokal (Supabase belum dikonfigurasi). Masukkan <b>admin@mjt.local</b> &amp; password <b>123456</b> untuk uji coba, atau isi <code>SUPABASE_URL</code> dan <code>SUPABASE_ANON_KEY</code> di file ini.';
+      'Mode pratinjau lokal (Supabase belum dikonfigurasi). Masukkan <b>cvmustofaj@gmail.com</b> &amp; password <b>123456</b> untuk uji coba, atau isi <code>SUPABASE_URL</code> dan <code>SUPABASE_ANON_KEY</code> di file ini.';
   }
 
   function toast(msg) {
@@ -958,7 +958,7 @@
       return;
     }
     document.getElementById('pinModal').classList.add('open');
-    document.getElementById('emailInput').value = sb ? 'Admin' : 'Admin';
+    document.getElementById('emailInput').value = sb ? '' : 'cvmustofaj@gmail.com';
     document.getElementById('pinInput').value = '';
     setTimeout(() => document.getElementById(sb ? 'emailInput' : 'pinInput').focus(), 50);
   }
@@ -1268,7 +1268,7 @@
         currentUser = data.user;
       } else {
         if (password !== '123456') throw new Error('Password pratinjau: 123456');
-        currentUser = { email: email || 'cvmustofaj@gmail,com' };
+        currentUser = { email: email || 'cvmustofaj@gmail.com' };
       }
       document.getElementById('pinModal').classList.remove('open');
       setEditMode(true);
