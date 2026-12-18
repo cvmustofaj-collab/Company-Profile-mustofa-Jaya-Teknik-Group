@@ -958,7 +958,7 @@
       return;
     }
     document.getElementById('pinModal').classList.add('open');
-    document.getElementById('emailInput').value = sb ? '' : 'cvmustofaj@gmail.com';
+    document.getElementById('emailInput').value = sb ? 'cvmustofaj@gmail.com' : 'cvmustofaj@gmail.com';
     document.getElementById('pinInput').value = '';
     setTimeout(() => document.getElementById(sb ? 'emailInput' : 'pinInput').focus(), 50);
   }
@@ -1268,7 +1268,7 @@
         currentUser = data.user;
       } else {
         if (password !== '123456') throw new Error('Password pratinjau: 123456');
-        currentUser = { email: email || 'cvmustofaj@gmail.com' };
+        currentUser = { email: email || '' };
       }
       document.getElementById('pinModal').classList.remove('open');
       setEditMode(true);
