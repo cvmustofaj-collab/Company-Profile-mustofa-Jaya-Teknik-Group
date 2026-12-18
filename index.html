@@ -958,7 +958,7 @@
       return;
     }
     document.getElementById('pinModal').classList.add('open');
-    document.getElementById('emailInput').value = sb ? '' : 'admin@mjt.local';
+    document.getElementById('emailInput').value = sb ? 'Admin' : 'Admin';
     document.getElementById('pinInput').value = '';
     setTimeout(() => document.getElementById(sb ? 'emailInput' : 'pinInput').focus(), 50);
   }
