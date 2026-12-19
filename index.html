@@ -646,7 +646,7 @@
     <h3>Login Admin (Supabase)</h3>
     <p id="loginHint" style="font-size:12px;color:#d4d4d8;margin:0 0 12px">Masuk menggunakan akun Admin yang terdaftar di Supabase Authentication untuk mengedit semua tulisan, upload logo/foto, dan menyimpan Proposal Kerja.</p>
     <form id="pinForm" style="display:grid;gap:10px">
-      <input id="emailInput" type="email" placeholder="Email Admin" autocomplete="username" required />
+      <input id="emailInput" type="email" placeholder="Email Admin" autocomplete="cvmustofaj@gmail.com" required />
       <input id="pinInput" type="password" placeholder="Password" autocomplete="current-password" required />
       <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:6px">
         <button id="pinCancelBtn" type="button" class="admin-btn">Batal</button>
@@ -711,8 +711,8 @@
   // KONFIGURASI SUPABASE — Ganti 2 baris di bawah dengan data proyek Anda
   // (Supabase Dashboard -> Settings -> API -> Project URL & anon public key)
   // =========================================================================
-  const SUPABASE_URL = 'https://zpzuuccxrmsxjuphxjkj.supabase.co';
-  const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpwenV1Y2N4cm1zeGp1cGh4amtqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc0MzM2MTIsImV4cCI6MjExMzAwOTYxMn0.qLCZ_-FBjQ_IKN7vbs2ZurHBCE2clZ06pGA902xqMvA';
+  const SUPABASE_URL = 'ISI_SUPABASE_URL_ANDA';
+  const SUPABASE_ANON_KEY = 'ISI_SUPABASE_ANON_KEY_ANDA';
   const STORAGE_BUCKET = 'mjt-assets';
 
   const IS_CONFIGURED = (
@@ -805,7 +805,7 @@
     });
   }
 
-  async function setImageForTarget(target, url) {
+  function setImageForTarget(target, url) {
     if (!target) return;
     if (target.type === 'logo') profile.logoUrl = url || DEFAULT_LOGO;
     else if (target.type === 'workshop') profile.workshopPhotoUrl = url || '';
@@ -814,34 +814,7 @@
       portfolio[target.idx].imageUrl = url || '';
     }
     applyStateToDom();
-    if (!sb) { saveLocal(); return; }
-    // Auto-simpan URL gambar langsung ke tabel Supabase agar tidak hilang saat refresh
-    const now = new Date().toISOString();
-    if (target.type === 'logo') {
-      const val = (profile.logoUrl === DEFAULT_LOGO) ? '' : profile.logoUrl;
-      const { error } = await sb.from('cp_profile').upsert({ key: 'logoUrl', value: val, updated_at: now }, { onConflict: 'key' });
-      if (error) throw error;
-    } else if (target.type === 'workshop') {
-      const { error } = await sb.from('cp_profile').upsert({ key: 'workshopPhotoUrl', value: profile.workshopPhotoUrl, updated_at: now }, { onConflict: 'key' });
-      if (error) throw error;
-    } else if (target.type === 'tile') {
-      const k = 'tileUrl' + target.idx;
-      const { error } = await sb.from('cp_profile').upsert({ key: k, value: profile[k], updated_at: now }, { onConflict: 'key' });
-      if (error) throw error;
-    } else if (target.type === 'portfolio' && portfolio[target.idx]) {
-      const p = portfolio[target.idx];
-      const { error } = await sb.from('cp_portfolio').upsert({
-        id: String(p.id || ('PF-' + Date.now() + '-' + target.idx)),
-        division: String(p.division || ''),
-        title: String(p.title || ''),
-        description: String(p.description || ''),
-        image_url: String(p.imageUrl || ''),
-        sort_order: target.idx + 1,
-        updated_at: now
-      }, { onConflict: 'id' });
-      if (error) throw error;
-      if (!loadedPortfolioIds.includes(p.id)) loadedPortfolioIds.push(p.id);
-    }
+    if (!sb) saveLocal();
   }
 
   function applyStateToDom() {
@@ -932,9 +905,8 @@
         } else if (act === 'url') {
           openUrlModal({ type: 'portfolio', idx }, portfolio[idx].imageUrl || '');
         } else if (act === 'clear-img') {
-          setImageForTarget({ type: 'portfolio', idx }, '')
-            .then(() => toast('Foto kartu dihapus & tersimpan!'))
-            .catch(err => toast('Gagal hapus foto: ' + (err.message || err)));
+          setImageForTarget({ type: 'portfolio', idx }, '');
+          toast('Foto kartu dihapus');
         } else if (act === 'delete-card') {
           portfolio.splice(idx, 1);
           renderPortfolio();
@@ -986,7 +958,7 @@
       return;
     }
     document.getElementById('pinModal').classList.add('open');
-    document.getElementById('emailInput').value = sb ? '' : '';
+    document.getElementById('emailInput').value = sb ? '' : 'cvmustofaj@gmail.com';
     document.getElementById('pinInput').value = '';
     setTimeout(() => document.getElementById(sb ? 'emailInput' : 'pinInput').focus(), 50);
   }
@@ -1039,7 +1011,6 @@
     const safeName = file.name.replace(/\.[^.]+$/, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 32) || 'img';
     const path = `cp/${Date.now()}-${safeName}.${ext}`;
     const { error: upErr } = await sb.storage.from(STORAGE_BUCKET).upload(path, file, {
-      contentType: file.type || 'image/jpeg',
       cacheControl: '31536000',
       upsert: false
     });
@@ -1087,16 +1058,12 @@
   });
 
   document.querySelectorAll('[data-img-reset]').forEach(btn => {
-    btn.addEventListener('click', async () => {
+    btn.addEventListener('click', () => {
       if (!editMode) return;
       const type = btn.getAttribute('data-img-reset');
       const idx = btn.hasAttribute('data-idx') ? Number(btn.getAttribute('data-idx')) : undefined;
-      try {
-        await setImageForTarget({ type, idx }, type === 'logo' ? DEFAULT_LOGO : '');
-        toast(type === 'logo' ? 'Logo dikembalikan ke default' : 'Foto dihapus & tersimpan!');
-      } catch (err) {
-        toast('Gagal hapus foto: ' + (err.message || err));
-      }
+      setImageForTarget({ type, idx }, type === 'logo' ? DEFAULT_LOGO : '');
+      toast(type === 'logo' ? 'Logo dikembalikan ke default' : 'Foto dihapus (klik Simpan ke Server)');
     });
   });
 
@@ -1118,8 +1085,8 @@
           reader.readAsDataURL(file);
         });
       }
-      await setImageForTarget(pendingTarget, finalUrl);
-      toast(sb ? 'Foto berhasil diunggah & langsung tersimpan!' : 'Foto tampil (mode lokal — isi Supabase agar tersimpan online)');
+      setImageForTarget(pendingTarget, finalUrl);
+      toast('Gambar berhasil diunggah! (Jangan lupa klik Simpan ke Server)');
     } catch (err) {
       toast('Gagal upload: ' + (err.message || err));
     }
@@ -1143,18 +1110,14 @@
   document.getElementById('urlCancelBtn').addEventListener('click', () => {
     document.getElementById('urlModal').classList.remove('open');
   });
-  document.getElementById('urlForm').addEventListener('submit', async e => {
+  document.getElementById('urlForm').addEventListener('submit', e => {
     e.preventDefault();
     const url = document.getElementById('urlInput').value.trim();
-    document.getElementById('urlModal').classList.remove('open');
     if (url && pendingTarget) {
-      try {
-        await setImageForTarget(pendingTarget, url);
-        toast(sb ? 'Link gambar langsung tersimpan ke Supabase!' : 'Link gambar diterapkan!');
-      } catch (err) {
-        toast('Gagal simpan URL: ' + (err.message || err));
-      }
+      setImageForTarget(pendingTarget, url);
+      toast('Link gambar diterapkan!');
     }
+    document.getElementById('urlModal').classList.remove('open');
   });
 
   // Buttons wiring
